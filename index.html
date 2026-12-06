@@ -122,6 +122,48 @@
             font-weight: 700;
         }
 
+        /* Material 3 Switch Toggle */
+        .m3-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+        .m3-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .m3-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: var(--bg-card);
+            border: 2px solid var(--text-sub);
+            transition: .2s;
+            border-radius: 9999px;
+        }
+        .m3-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-sub);
+            transition: .2s;
+            border-radius: 50%;
+        }
+        input:checked + .m3-slider {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+        input:checked + .m3-slider:before {
+            transform: translateX(20px);
+            background-color: var(--on-accent);
+        }
+
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -138,7 +180,6 @@
     <aside class="hidden md:flex fixed left-0 top-0 bottom-0 w-20 bg-nav border-r border-subtle flex-col items-center py-5 z-40 justify-between">
         <button onclick="navigateTo('home')" class="flex flex-col items-center gap-1">
             <div class="w-11 h-11 rounded-2xl bg-[#1a1314] border border-red-500/30 flex items-center justify-center shadow-lg">
-                <!-- Ikon Awan Merah CloudStream Asli -->
                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
                     <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="url(#csCloudGrad)"/>
                     <defs>
@@ -202,12 +243,13 @@
                 <span class="font-display font-bold text-base tracking-tight text-white">CloudStream</span>
             </div>
 
-            <!-- Filter Chip Beranda Khas CloudStream (Semua, Film, Serial, Anime) -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[65vw]">
+            <!-- Filter Chip Beranda Khas CloudStream (Semua, Film, Serial, Anime, + 18+ jika diaktifkan) -->
+            <div id="home-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[65vw]">
                 <button onclick="setHomeTypeFilter('ALL')" data-home-chip="ALL" class="home-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent transition">Semua</button>
                 <button onclick="setHomeTypeFilter('Movie')" data-home-chip="Movie" class="home-chip px-3 py-1 rounded-full text-xs font-medium bg-black/60 text-white/80 border border-white/15 transition">Film</button>
                 <button onclick="setHomeTypeFilter('Series')" data-home-chip="Series" class="home-chip px-3 py-1 rounded-full text-xs font-medium bg-black/60 text-white/80 border border-white/15 transition">Serial TV</button>
                 <button onclick="setHomeTypeFilter('Anime')" data-home-chip="Anime" class="home-chip px-3 py-1 rounded-full text-xs font-medium bg-black/60 text-white/80 border border-white/15 transition">Anime</button>
+                <button id="chip-home-nsfw" onclick="setHomeTypeFilter('NSFW')" data-home-chip="NSFW" class="home-chip hidden px-3 py-1 rounded-full text-xs font-medium bg-rose-950/80 text-rose-300 border border-rose-500/30 transition">18+ Dewasa</button>
             </div>
         </header>
 
@@ -222,7 +264,7 @@
                 </div>
                 <h1 id="hero-title" class="font-display text-2xl md:text-4xl font-extrabold text-white max-w-xl leading-tight mb-3 drop-shadow">Judul Film</h1>
 
-                <!-- Tombol Aksi Tengah Khas CloudStream (Info, Putar, Tandai) -->
+                <!-- Tombol Aksi Tengah Khas CloudStream (Tandai, Putar, Info) -->
                 <div class="flex items-center justify-center gap-3 w-full max-w-sm">
                     <button onclick="toggleBookmarkById(currentHeroId)" class="flex-1 py-2.5 px-3 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -272,6 +314,7 @@
                     <button onclick="setSearchCategory('Series')" data-scat="Series" class="scat-chip px-3 py-1 rounded-full text-xs font-medium bg-card text-sub border border-subtle">Serial TV</button>
                     <button onclick="setSearchCategory('Anime')" data-scat="Anime" class="scat-chip px-3 py-1 rounded-full text-xs font-medium bg-card text-sub border border-subtle">Anime</button>
                     <button onclick="setSearchCategory('KDrama')" data-scat="KDrama" class="scat-chip px-3 py-1 rounded-full text-xs font-medium bg-card text-sub border border-subtle">Drama Asia</button>
+                    <button id="scat-nsfw-chip" onclick="setSearchCategory('NSFW')" data-scat="NSFW" class="scat-chip hidden px-3 py-1 rounded-full text-xs font-medium bg-rose-950/70 text-rose-300 border border-rose-500/30">18+</button>
                 </div>
                 <select id="search-sort" onchange="renderSearchPage()" class="bg-card border border-subtle rounded-full px-3 py-1 text-xs text-main outline-none">
                     <option value="popular">Urut: Populer</option>
@@ -329,9 +372,9 @@
     <main id="screen-settings" class="screen-view hidden px-4 md:px-8 pt-5 pb-12 max-w-3xl mx-auto anim-fade">
         <h1 class="font-display text-xl font-bold mb-4">Pengaturan</h1>
 
-        <!-- Menu Pengaturan Khas CloudStream Android -->
-        <div class="space-y-2.5">
-            <!-- 1. Ekstensi & Repositori (Menu Paling Utama di CloudStream) -->
+        <!-- Menu Pengaturan Khas CloudStream Android (v4.4.0 - v4.9.1) -->
+        <div class="space-y-3">
+            <!-- 1. Ekstensi & Repositori -->
             <button onclick="openExtensionsScreen()" class="w-full p-4 rounded-2xl bg-surface border border-subtle hover:border-accent flex items-center justify-between text-left transition">
                 <div class="flex items-center gap-3.5">
                     <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center">
@@ -339,13 +382,57 @@
                     </div>
                     <div>
                         <p class="text-sm font-bold text-main">Ekstensi & Repositori</p>
-                        <p id="settings-ext-subtitle" class="text-xs text-sub">Kelola repositori JSON, plugin, dan sumber</p>
+                        <p id="settings-ext-subtitle" class="text-xs text-sub">Kelola repositori JSON, shortcode, dan mod plugin</p>
                     </div>
                 </div>
                 <span class="text-sub text-lg">›</span>
             </button>
 
-            <!-- 2. Umum -->
+            <!-- 2. Penyedia & Perizinan Konten (Termasuk Mode NSFW 18+ persis CloudStream v4.9.1 #3359) -->
+            <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold uppercase tracking-wider text-accent">Penyedia & Perizinan Konten</p>
+                    <span id="nsfw-badge-status" class="px-2 py-0.5 rounded bg-card border border-subtle text-[10px] font-bold text-sub">Mode Aman (SFW)</span>
+                </div>
+
+                <!-- Toggle NSFW #1: Preferred Media NSFW -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-medium text-main">Tampilkan Konten Dewasa (18+ / NSFW)</p>
+                        <p class="text-xs text-sub">Sertakan kategori konten 18+ pada katalog dan pencarian</p>
+                    </div>
+                    <label class="m3-switch">
+                        <input id="toggle-nsfw-media" type="checkbox" onchange="toggleNsfwSetting('media', this.checked)">
+                        <span class="m3-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Toggle NSFW #2: Enable NSFW on supported Extensions -->
+                <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-subtle">
+                    <div>
+                        <p class="text-sm font-medium text-main">Izinkan Ekstensi & Repo 18+</p>
+                        <p class="text-xs text-sub">Buka kunci repositori dan ekstensi bertanda 18+ di daftar ekstensi</p>
+                    </div>
+                    <label class="m3-switch">
+                        <input id="toggle-nsfw-ext" type="checkbox" onchange="toggleNsfwSetting('ext', this.checked)">
+                        <span class="m3-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Media Pilihan (Preferred Media) -->
+                <div class="pt-2.5 border-t border-subtle">
+                    <p class="text-xs font-medium text-sub mb-2">Media Pilihan (Preferred Media)</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="togglePreferredMedia('Movie')" data-pmedia="Movie" class="pmedia-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent">Film</button>
+                        <button onclick="togglePreferredMedia('Series')" data-pmedia="Series" class="pmedia-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent">Serial TV</button>
+                        <button onclick="togglePreferredMedia('Anime')" data-pmedia="Anime" class="pmedia-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent">Anime</button>
+                        <button onclick="togglePreferredMedia('KDrama')" data-pmedia="KDrama" class="pmedia-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent">Drama Asia</button>
+                        <button id="pmedia-nsfw-chip" onclick="togglePreferredMedia('NSFW')" data-pmedia="NSFW" class="pmedia-chip hidden px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white">18+ Dewasa</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Umum & Jaringan -->
             <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
                 <p class="text-xs font-bold uppercase tracking-wider text-accent">Umum & Jaringan</p>
                 <div class="flex items-center justify-between">
@@ -361,14 +448,17 @@
                 </div>
                 <div class="flex items-center justify-between pt-2 border-t border-subtle">
                     <div>
-                        <p class="text-sm font-medium">Prefetch Link Otomatis</p>
-                        <p class="text-xs text-sub">Muat lebih cepat link video dari repo</p>
+                        <p class="text-sm font-medium">Lewati Intro Otomatis (Intro Skip DB)</p>
+                        <p class="text-xs text-sub">Tampilkan tombol lewati pembuka episode (v4.8.0)</p>
                     </div>
-                    <input type="checkbox" checked class="w-4 h-4 accent-[var(--accent)]">
+                    <label class="m3-switch">
+                        <input id="toggle-auto-skip" type="checkbox" checked onchange="saveAppState()">
+                        <span class="m3-slider"></span>
+                    </label>
                 </div>
             </div>
 
-            <!-- 3. Pemutar -->
+            <!-- 4. Pemutar Video -->
             <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
                 <p class="text-xs font-bold uppercase tracking-wider text-accent">Pemutar Video</p>
                 <div class="flex items-center justify-between">
@@ -384,56 +474,80 @@
                 </div>
                 <div class="flex items-center justify-between pt-2 border-t border-subtle">
                     <div>
-                        <p class="text-sm font-medium">Ukuran Subtitle</p>
-                        <p class="text-xs text-sub">Tampilan teks terjemahan di pemutar</p>
+                        <p class="text-sm font-medium">Bahasa Terjemahan Pilihan</p>
+                        <p class="text-xs text-sub">Otomatis pilih subtitle saat tersedia</p>
                     </div>
-                    <select class="bg-card border border-subtle rounded-xl px-3 py-1.5 text-xs text-main outline-none">
-                        <option>Normal (100%)</option>
-                        <option>Besar (120%)</option>
-                        <option>Kecil (85%)</option>
+                    <select id="pref-sub-lang" onchange="saveAppState()" class="bg-card border border-subtle rounded-xl px-3 py-1.5 text-xs text-main outline-none">
+                        <option value="ID">Indonesia</option>
+                        <option value="EN">English</option>
+                        <option value="MS">Melayu</option>
                     </select>
                 </div>
             </div>
 
-            <!-- 4. Tampilan & Tema -->
+            <!-- 5. Akun Pelacakan (AniList / MAL / MyDramaList v4.5.2 - v4.9.1) -->
             <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
-                <p class="text-xs font-bold uppercase tracking-wider text-accent">Tampilan & Tema Material You</p>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <button onclick="applyTheme('amoled-emerald')" data-tbtn="amoled-emerald" class="t-card p-3 rounded-xl bg-black border-2 border-accent text-left">
-                        <div class="w-4 h-4 rounded-full bg-[#3ddc84] mb-1.5"></div>
-                        <p class="text-xs font-bold text-white">AMOLED Hijau</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-accent">Akun & Pelacakan (Sync)</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="toggleTrackerSync('AniList')" id="sync-btn-AniList" class="p-2.5 rounded-xl bg-card border border-subtle text-center transition">
+                        <p class="text-xs font-bold text-main">AniList</p>
+                        <p class="text-[10px] text-sub mt-0.5">Ketuk hubungkan</p>
                     </button>
-                    <button onclick="applyTheme('cloud-crimson')" data-tbtn="cloud-crimson" class="t-card p-3 rounded-xl bg-[#090708] border border-subtle text-left">
-                        <div class="w-4 h-4 rounded-full bg-[#ff5454] mb-1.5"></div>
-                        <p class="text-xs font-bold text-white">Cloud Merah</p>
+                    <button onclick="toggleTrackerSync('MAL')" id="sync-btn-MAL" class="p-2.5 rounded-xl bg-card border border-subtle text-center transition">
+                        <p class="text-xs font-bold text-main">MyAnimeList</p>
+                        <p class="text-[10px] text-sub mt-0.5">Ketuk hubungkan</p>
                     </button>
-                    <button onclick="applyTheme('monet-blue')" data-tbtn="monet-blue" class="t-card p-3 rounded-xl bg-[#070a10] border border-subtle text-left">
-                        <div class="w-4 h-4 rounded-full bg-[#7cc4ff] mb-1.5"></div>
-                        <p class="text-xs font-bold text-white">Monet Biru</p>
-                    </button>
-                    <button onclick="applyTheme('monet-purple')" data-tbtn="monet-purple" class="t-card p-3 rounded-xl bg-[#0a0710] border border-subtle text-left">
-                        <div class="w-4 h-4 rounded-full bg-[#d0bcff] mb-1.5"></div>
-                        <p class="text-xs font-bold text-white">Monet Ungu</p>
+                    <button onclick="toggleTrackerSync('MDL')" id="sync-btn-MDL" class="p-2.5 rounded-xl bg-card border border-subtle text-center transition">
+                        <p class="text-xs font-bold text-main">MyDramaList</p>
+                        <p class="text-[10px] text-sub mt-0.5">Ketuk hubungkan</p>
                     </button>
                 </div>
             </div>
 
-            <!-- 5. Cadangkan & Pulihkan / Pembaruan -->
-            <div class="p-4 rounded-2xl bg-surface border border-subtle flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p class="text-sm font-bold">Cadangkan, PWA & Pembaruan</p>
-                    <p class="text-xs text-sub">CloudStream 3.6.2-Web • CORS Proxy & Offline Ready</p>
+            <!-- 6. Tampilan & Tema Material You -->
+            <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-accent">Tampilan & Tema (Material You)</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="applyTheme('amoled-emerald')" data-tbtn="amoled-emerald" class="t-card p-3 rounded-xl bg-black border-2 border-accent text-left">
+                        <div class="w-5 h-5 rounded-full bg-[#3ddc84] mb-2"></div>
+                        <p class="text-xs font-bold text-white">AMOLED Hijau</p>
+                        <p class="text-[10px] text-gray-400">Default Asli</p>
+                    </button>
+                    <button onclick="applyTheme('cloud-crimson')" data-tbtn="cloud-crimson" class="t-card p-3 rounded-xl bg-[#090708] border border-subtle text-left">
+                        <div class="w-5 h-5 rounded-full bg-[#ff5454] mb-2"></div>
+                        <p class="text-xs font-bold text-white">Cloud Merah</p>
+                        <p class="text-[10px] text-gray-400">Logo Klasik</p>
+                    </button>
+                    <button onclick="applyTheme('monet-blue')" data-tbtn="monet-blue" class="t-card p-3 rounded-xl bg-[#070a10] border border-subtle text-left">
+                        <div class="w-5 h-5 rounded-full bg-[#7cc4ff] mb-2"></div>
+                        <p class="text-xs font-bold text-white">Monet Biru</p>
+                        <p class="text-[10px] text-gray-400">Material You</p>
+                    </button>
+                    <button onclick="applyTheme('monet-purple')" data-tbtn="monet-purple" class="t-card p-3 rounded-xl bg-[#0a0710] border border-subtle text-left">
+                        <div class="w-5 h-5 rounded-full bg-[#d0bcff] mb-2"></div>
+                        <p class="text-xs font-bold text-white">Monet Ungu</p>
+                        <p class="text-[10px] text-gray-400">Dark Violet</p>
+                    </button>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button id="btn-install-pwa" onclick="triggerInstallPwa()" class="hidden px-3.5 py-2 rounded-full bg-accent text-xs font-bold">Instal App</button>
-                    <button onclick="exportBackupJson()" class="px-3.5 py-2 rounded-full bg-card border border-subtle text-xs font-semibold hover:border-accent">Ekspor Backup</button>
-                    <button onclick="resetAllData()" class="px-3.5 py-2 rounded-full bg-red-500/15 text-red-400 text-xs font-semibold">Reset</button>
+            </div>
+
+            <!-- 7. Pembaruan & Cadangan -->
+            <div class="p-4 rounded-2xl bg-surface border border-subtle flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium">Cadangan & Pembaruan App</p>
+                    <p class="text-xs text-sub">CloudStream v4.9.1-Web (Nov Patch 1)</p>
+                </div>
+                <div class="flex flex-wrap gap-2 justify-end">
+                    <button id="btn-install-pwa" onclick="triggerInstallPwa()" class="hidden px-3 py-1.5 rounded-full bg-accent text-xs font-bold">Instal App</button>
+                    <button onclick="checkAppUpdates()" class="px-3 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-main">Cek Update</button>
+                    <button onclick="exportBackupJson()" class="px-3 py-1.5 rounded-full bg-accent-soft text-xs font-bold">Ekspor</button>
+                    <button onclick="resetAllData()" class="px-3 py-1.5 rounded-full bg-red-500/15 text-red-400 text-xs font-bold">Reset</button>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- ==================== HALAMAN KHUSUS: EKSTENSI & REPOSITORI (PERSIS CLOUDSTREAM) ==================== -->
+    <!-- ==================== HALAMAN KHUSUS: EKSTENSI, REPO & CONTOH MOD ==================== -->
     <div id="extensions-overlay" class="fixed inset-0 z-50 hidden bg-app overflow-y-auto anim-fade">
         <div class="sticky top-0 z-20 bg-surface/95 backdrop-blur-md border-b border-subtle px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -441,27 +555,46 @@
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </button>
                 <div>
-                    <h2 class="font-display font-bold text-base">Ekstensi & Repositori</h2>
-                    <p class="text-[11px] text-sub">Pasang repo URL JSON atau cari repo otomatis</p>
+                    <h2 class="font-display font-bold text-base">Ekstensi, Repo & Mod</h2>
+                    <p class="text-[11px] text-sub">Pasang repo JSON, shortcode, atau buat contoh ekstensi kustom</p>
                 </div>
             </div>
-            <button onclick="openAddRepoDialog()" class="px-3.5 py-2 rounded-full bg-accent text-xs font-bold flex items-center gap-1">
-                <span>+ Tambah Repo</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+                <button onclick="openCustomModDialog()" class="px-3 py-2 rounded-full bg-card border border-subtle text-xs font-bold text-accent">+ Buat Mod</button>
+                <button onclick="openAddRepoDialog()" class="px-3.5 py-2 rounded-full bg-accent text-xs font-bold">+ Repo</button>
+            </div>
         </div>
 
         <div class="max-w-3xl mx-auto p-4 space-y-5 pb-20">
+            <!-- Status Perizinan NSFW di Ekstensi -->
+            <div id="ext-nsfw-banner" class="p-3 rounded-2xl bg-surface border border-subtle flex items-center justify-between gap-3">
+                <div class="text-xs">
+                    <span class="font-bold text-main">Filter Konten 18+ (NSFW): </span>
+                    <span id="ext-nsfw-text" class="text-sub">Nonaktif (Ekstensi 18+ disembunyikan)</span>
+                </div>
+                <button onclick="toggleNsfwSetting('both', !(state.nsfwMedia && state.nsfwExt))" id="ext-nsfw-quickbtn" class="px-3 py-1 rounded-full bg-accent-soft text-[11px] font-bold shrink-0">Aktifkan 18+</button>
+            </div>
+
             <!-- Pencari Repo Otomatis di Dalam App -->
             <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-accent">Direktori Repositori Otomatis</h3>
-                        <p class="text-[11px] text-sub">Ketuk ikon unduh untuk menginstal seluruh ekstensi di repo</p>
+                        <h3 class="text-sm font-bold text-accent">Direktori Repositori Resmi & Komunitas</h3>
+                        <p class="text-[11px] text-sub">Shortcode: indos, extcloud, phisherrepo, hexated, cspr, csx</p>
                     </div>
-                    <button onclick="scanOnlineRepos()" id="btn-scan-repos" class="px-3 py-1.5 rounded-full bg-accent-soft text-xs font-bold">Pindai Online</button>
+                    <button onclick="scanOnlineRepos()" id="btn-scan-repos" class="px-3 py-1.5 rounded-full bg-accent-soft text-xs font-bold">Pindai GitHub</button>
                 </div>
-                <input id="repo-search-input" type="text" oninput="renderRepoDirectory()" placeholder="Cari repo atau ekstensi (Sarangfilm, Hexated, Phisher, Anime...)" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3.5 py-2 text-xs text-main outline-none">
+                <input id="repo-search-input" type="text" oninput="renderRepoDirectory()" placeholder="Cari shortcode, repo, atau ekstensi (IndoStream, ExtCloud, Phisher, Otakudesu...)" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3.5 py-2 text-xs text-main outline-none">
                 <div id="repo-directory-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Daftar Ekstensi / Plugin Aktif Satuan (Bisa Pin, On/Off, Hapus) -->
+            <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-accent">Ekstensi & Mod Terpasang (<span id="installed-plugin-count">0</span>)</h3>
+                    <span class="text-[10px] text-sub">Ketuk 📌 untuk sematkan di atas</span>
+                </div>
+                <div id="installed-plugins-list" class="space-y-2"></div>
             </div>
 
             <!-- Daftar Repositori Terpasang -->
@@ -476,14 +609,40 @@
     <div id="add-repo-dialog" class="fixed inset-0 z-[60] hidden bg-black/80 flex items-center justify-center p-4">
         <div class="bg-surface border border-subtle rounded-3xl w-full max-w-md p-5 space-y-4 anim-fade">
             <h3 class="font-display font-bold text-base">Tambah Repositori</h3>
-            <p class="text-xs text-sub">Masukkan URL <code class="text-accent">repo.json</code> CloudStream asli (misal dari GitHub) atau shortcode repositori.</p>
+            <p class="text-xs text-sub">Masukkan <strong class="text-main">Shortcode</strong> (contoh: <code class="text-accent">indos</code>, <code class="text-accent">extcloud</code>, <code class="text-accent">phisherrepo</code>, <code class="text-accent">hexated</code>) atau URL <code class="text-accent">repo.json</code> / <code class="text-accent">cloudstreamrepo://</code>.</p>
             <div class="space-y-2.5">
                 <input id="input-repo-name" type="text" placeholder="Nama Repositori (Opsional)" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3.5 py-2.5 text-xs text-main outline-none">
-                <input id="input-repo-url" type="text" placeholder="https://raw.githubusercontent.com/.../repo.json" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3.5 py-2.5 text-xs text-main outline-none">
+                <input id="input-repo-url" type="text" placeholder="Contoh: indos atau https://raw.githubusercontent.com/.../repo.json" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3.5 py-2.5 text-xs text-main outline-none">
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button onclick="closeAddRepoDialog()" class="px-4 py-2 rounded-full text-xs font-semibold text-sub hover:text-main">Batal</button>
                 <button onclick="handleInstallRepoFromUrl()" class="px-5 py-2 rounded-full bg-accent text-xs font-bold">Tambah & Unduh</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dialog Pembuat Contoh Ekstensi / Mod Kustom (Custom Extension Sandbox) -->
+    <div id="custom-mod-dialog" class="fixed inset-0 z-[60] hidden bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-surface border border-subtle rounded-3xl w-full max-w-md p-5 space-y-3.5 anim-fade">
+            <h3 class="font-display font-bold text-base">Buat Contoh Ekstensi / Mod</h3>
+            <p class="text-xs text-sub">Buat sumber ekstensi kustom Anda sendiri lengkap dengan tautan stream langsung (.mp4 / .m3u8) dan kategori.</p>
+            <div class="space-y-2.5">
+                <input id="mod-name" type="text" placeholder="Nama Ekstensi (misal: BioskopKeren Mod)" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3.5 py-2 text-xs text-main outline-none">
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="mod-category" class="bg-card border border-subtle rounded-xl px-3 py-2 text-xs text-main outline-none">
+                        <option value="Movie">Kategori: Film</option>
+                        <option value="Series">Kategori: Serial TV</option>
+                        <option value="Anime">Kategori: Anime</option>
+                        <option value="KDrama">Kategori: Drama Asia</option>
+                        <option value="NSFW">Kategori: 18+ Dewasa</option>
+                    </select>
+                    <input id="mod-sample-title" type="text" placeholder="Judul Tayangan Contoh" class="bg-card border border-subtle focus:border-accent rounded-xl px-3 py-2 text-xs text-main outline-none">
+                </div>
+                <input id="mod-stream-url" type="text" placeholder="URL Video .mp4 / .m3u8 (Kosongkan untuk CDN bawaan)" class="w-full bg-card border border-subtle focus:border-accent rounded-xl px-3 py-2 text-xs text-main outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeCustomModDialog()" class="px-4 py-2 rounded-full text-xs font-semibold text-sub hover:text-main">Batal</button>
+                <button onclick="createCustomExtensionMod()" class="px-5 py-2 rounded-full bg-accent text-xs font-bold">Pasang Ekstensi</button>
             </div>
         </div>
     </div>
@@ -521,8 +680,22 @@
                 <button onclick="closeMediaDetail()" class="pointer-events-auto w-9 h-9 rounded-full bg-black/65 backdrop-blur-md text-white flex items-center justify-center">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </button>
-                <span id="detail-ext-pill" class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-accent text-xs font-bold">Sarangfilm</span>
+                <div class="flex items-center gap-1.5 pointer-events-auto">
+                    <span id="player-ep-badge" class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold">Ep 1</span>
+                    <span id="detail-ext-pill" class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-accent text-xs font-bold">Sarangfilm</span>
+                </div>
             </div>
+        </div>
+
+        <!-- Bilah Kontrol Ekstra Pemutar ala CloudStream v4.9 (Subtitle Online, Skip Intro, Speed, Zoom, Next Ep) -->
+        <div class="max-w-4xl mx-auto px-4 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button onclick="openSubtitleModal()" id="btn-player-sub" class="px-3 py-1.5 rounded-full bg-accent text-xs font-bold whitespace-nowrap flex items-center gap-1">
+                <span>CC Subtitle Online</span>
+            </button>
+            <button onclick="skipPlayerIntro()" class="px-3 py-1.5 rounded-full bg-accent-soft text-xs font-bold whitespace-nowrap">+85s Lewati Intro</button>
+            <button onclick="cyclePlaybackSpeed()" id="btn-player-speed" class="px-3 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-main whitespace-nowrap">Kecepatan: 1.0x</button>
+            <button onclick="togglePlayerZoom()" id="btn-player-zoom" class="px-3 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-main whitespace-nowrap">Layar: Fit</button>
+            <button onclick="playNextEpisode()" class="px-3 py-1.5 rounded-full bg-card border border-subtle text-xs font-semibold text-main whitespace-nowrap">Episode Berikutnya ›</button>
         </div>
 
         <!-- Informasi Judul, Sumber Server Repo, & Daftar Episode -->
@@ -538,7 +711,7 @@
                 </div>
             </div>
 
-            <!-- Baris Tombol Aksi (Putar, Tandai, Unduh, Bagikan) -->
+            <!-- Baris Tombol Aksi (Putar, Tandai, Unduh) -->
             <div class="grid grid-cols-3 gap-2.5">
                 <button onclick="playCurrentMedia()" class="py-2.5 rounded-full bg-accent text-xs font-bold flex items-center justify-center gap-1.5">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -565,13 +738,51 @@
                 <div id="extractor-buttons" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Daftar Episode (Khas CloudStream) -->
+            <!-- Daftar Episode + Pengurutan (v4.5.2) -->
             <div id="detail-episodes-box" class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-main">Episode</h3>
-                    <span id="detail-ep-count" class="text-xs text-sub">12 Episode</span>
+                    <h3 class="text-sm font-bold text-main">Episode (<span id="detail-ep-count">12</span>)</h3>
+                    <button onclick="toggleEpisodeSortOrder()" id="btn-ep-sort" class="px-2.5 py-1 rounded-full bg-card border border-subtle text-[11px] font-semibold text-sub hover:text-main">Urutan: 1 → Akhir</button>
                 </div>
                 <div id="detail-episodes-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pencarian & Pengaturan Subtitle Online (Khas CloudStream Asli) -->
+    <div id="subtitle-modal" class="fixed inset-0 z-[70] hidden bg-black/80 flex items-end md:items-center justify-center p-4" onclick="if(event.target===this) closeSubtitleModal()">
+        <div class="bg-surface border border-subtle rounded-3xl w-full max-w-md p-5 space-y-4 anim-fade">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base text-main">Subtitle & Terjemahan Online</h3>
+                    <p class="text-[11px] text-sub">Cari dari OpenSubtitles / SubDL atau muat berkas .SRT/.VTT</p>
+                </div>
+                <button onclick="closeSubtitleModal()" class="text-sub hover:text-main text-sm font-bold px-2">✕</button>
+            </div>
+
+            <div class="flex gap-2">
+                <input id="sub-search-query" type="text" placeholder="Judul film / serial..." class="flex-1 bg-card border border-subtle focus:border-accent rounded-xl px-3 py-2 text-xs text-main outline-none">
+                <select id="sub-search-lang" class="bg-card border border-subtle rounded-xl px-2.5 py-2 text-xs text-main outline-none">
+                    <option value="id">Indonesia</option>
+                    <option value="en">English</option>
+                    <option value="ms">Melayu</option>
+                </select>
+                <button onclick="searchOnlineSubtitles()" class="px-3.5 py-2 rounded-xl bg-accent text-xs font-bold">Cari</button>
+            </div>
+
+            <div id="online-sub-results" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+
+            <div class="pt-2 border-t border-subtle flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-sub">Sinkronisasi:</span>
+                    <button onclick="adjustSubtitleDelay(-0.5)" class="px-2 py-1 rounded-lg bg-card border border-subtle text-xs font-bold">-0.5s</button>
+                    <span id="sub-delay-label" class="text-xs font-bold text-accent min-w-[42px] text-center">0.0s</span>
+                    <button onclick="adjustSubtitleDelay(0.5)" class="px-2 py-1 rounded-lg bg-card border border-subtle text-xs font-bold">+0.5s</button>
+                </div>
+                <label class="px-3 py-1.5 rounded-xl bg-accent-soft text-xs font-bold cursor-pointer">
+                    + File .SRT/.VTT
+                    <input type="file" accept=".srt,.vtt" onchange="loadLocalSubtitleFile(event)" class="hidden">
+                </label>
             </div>
         </div>
     </div>
@@ -624,53 +835,90 @@
         ];
         const HLS_MASTER = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
 
+        // Peta Shortcode Resmi CloudStream (sesuai recloudstream & cloudstreamrepo)
+        const SHORTCODE_MAP = {
+            'cspr': { name: 'CloudStream Official Providers', url: 'https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json' },
+            '0094': { name: 'CloudStream Official Providers', url: 'https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json' },
+            'indos': { name: 'IndoStream Repo (ID)', url: 'https://raw.githubusercontent.com/TeKuma25/IndoStream/builds/repo.json' },
+            '2149': { name: 'IndoStream Repo (ID)', url: 'https://raw.githubusercontent.com/TeKuma25/IndoStream/builds/repo.json' },
+            'extcloud': { name: 'ExtCloud Repo (ID)', url: 'https://raw.githubusercontent.com/duro92/ExtCloud/main/repo.json' },
+            'phisherrepo': { name: 'Phisher98 Multi-Lang Repo', url: 'https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json' },
+            '864': { name: 'Phisher98 Multi-Lang Repo', url: 'https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json' },
+            'hexated': { name: 'Hexated Extensions', url: 'https://raw.githubusercontent.com/hexated/cloudstream-extensions-hexated/builds/repo.json' },
+            'csx': { name: 'Megix CSX Repo', url: 'https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json' },
+            'megarepo': { name: 'Mega Repository', url: 'https://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json' },
+            'nsfwrepo': { name: '18+ Mature & Thriller Providers', url: 'https://codeberg.org/cloudstream/cloudstream-extensions-multilingual/raw/branch/builds/repo.json', isNsfw: true }
+        };
+
         const INITIAL_REPOS = [
             {
                 id: 'repo-indo-main',
-                name: 'IndoStream Repository',
-                url: 'https://raw.githubusercontent.com/cloudstream-id/repo/main/repo.json',
+                name: 'IndoStream Repo (ID)',
+                shortcode: 'indos',
+                url: 'https://raw.githubusercontent.com/TeKuma25/IndoStream/builds/repo.json',
                 enabled: true,
-                plugins: ['Sarangfilm', 'LayarKaca21', 'Idlix', 'NontonAnimeID']
+                isNsfw: false,
+                plugins: ['Sarangfilm', 'LayarKaca', 'Idlix', 'NontonAnimeID', 'Otakudesu']
             },
             {
-                id: 'repo-hexated-main',
-                name: 'Hexated Extensions',
-                url: 'https://raw.githubusercontent.com/hexated/cloudstream-extensions-hexated/builds/repo.json',
+                id: 'repo-extcloud-main',
+                name: 'ExtCloud Repo (ID)',
+                shortcode: 'extcloud',
+                url: 'https://raw.githubusercontent.com/duro92/ExtCloud/main/repo.json',
                 enabled: true,
-                plugins: ['SoraStream', 'DramaCool']
+                isNsfw: false,
+                plugins: ['SoraStream', 'KissKH', 'AnichinMoe']
             }
         ];
 
         const REPO_DIRECTORY = [
             {
-                name: 'IndoStream Mega Repo (ID)',
-                author: 'cs-indonesia',
-                url: 'https://raw.githubusercontent.com/cloudstream-id/repo/main/repo.json',
-                plugins: ['Sarangfilm', 'LayarKaca21', 'Idlix', 'NontonAnimeID', 'Rebahin']
+                name: 'IndoStream Repo (ID)',
+                shortcode: 'indos',
+                author: 'TeKuma25',
+                isNsfw: false,
+                url: 'https://raw.githubusercontent.com/TeKuma25/IndoStream/builds/repo.json',
+                plugins: ['Sarangfilm', 'LayarKaca', 'Idlix', 'NontonAnimeID', 'Otakudesu', 'Samehadaku', 'Rebahin']
             },
             {
-                name: 'Hexated Global & Sub Indo',
-                author: 'hexated',
-                url: 'https://raw.githubusercontent.com/hexated/cloudstream-extensions-hexated/builds/repo.json',
-                plugins: ['SoraStream', 'SuperStream', 'KissKH', 'DramaCool']
+                name: 'ExtCloud Repo (ID)',
+                shortcode: 'extcloud',
+                author: 'duro92',
+                isNsfw: false,
+                url: 'https://raw.githubusercontent.com/duro92/ExtCloud/main/repo.json',
+                plugins: ['SoraStream', 'KissKH', 'AnichinMoe', 'MovieBox', 'Dutamovie', 'Ngefilm']
             },
             {
-                name: 'Phisher98 Anime & Asian',
+                name: 'Phisher98 Multi-Lang & Anime',
+                shortcode: 'phisherrepo',
                 author: 'phisher98',
-                url: 'https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/repo.json',
-                plugins: ['Otakudesu', 'HiAnime', 'AnimePahe', 'Samehadaku']
+                isNsfw: false,
+                url: 'https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json',
+                plugins: ['HiAnime', 'AnimePahe', 'AnimeKai', 'FourKHDHub', 'Donghuastream']
             },
             {
-                name: 'Rowdy Avocados Multi-Source',
-                author: 'Rowdy-Avocado',
-                url: 'https://raw.githubusercontent.com/Rowdy-Avocado/Rowdycado-Extensions/builds/repo.json',
-                plugins: ['StreamPlay', 'CodexStream', 'MovieBox']
+                name: 'Hexated Global & Asian',
+                shortcode: 'hexated',
+                author: 'hexated',
+                isNsfw: false,
+                url: 'https://raw.githubusercontent.com/hexated/cloudstream-extensions-hexated/builds/repo.json',
+                plugins: ['SuperStream', 'DramaCool', 'AsianLoad', 'Gogoanime']
             },
             {
-                name: 'Nusantara Donghua & Anime',
-                author: 'nusantara-cs',
-                url: 'https://raw.githubusercontent.com/nusantara-cs/extensions/main/repo.json',
-                plugins: ['Anichin', 'Kuramanime', 'Oploverz']
+                name: 'CloudStream Official Providers',
+                shortcode: 'cspr',
+                author: 'recloudstream',
+                isNsfw: false,
+                url: 'https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json',
+                plugins: ['Dailymotion', 'Invidious', 'Twitch']
+            },
+            {
+                name: '18+ Mature & Midnight Cinema Repo',
+                shortcode: 'nsfwrepo',
+                author: 'Community 18+',
+                isNsfw: true,
+                url: 'https://codeberg.org/cloudstream/cloudstream-extensions-multilingual/raw/branch/builds/repo.json',
+                plugins: ['MidnightClub18', 'AfterHoursCinema', 'AdultVault']
             }
         ];
 
@@ -681,6 +929,7 @@
                 year: 2026,
                 rating: '8.9',
                 type: 'Movie',
+                isNsfw: false,
                 provider: 'Sarangfilm',
                 poster: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80',
@@ -698,6 +947,7 @@
                 year: 2026,
                 rating: '9.4',
                 type: 'Anime',
+                isNsfw: false,
                 provider: 'NontonAnimeID',
                 poster: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1200&q=80',
@@ -715,6 +965,7 @@
                 year: 2026,
                 rating: '8.7',
                 type: 'Movie',
+                isNsfw: false,
                 provider: 'LayarKaca21',
                 poster: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80',
@@ -732,6 +983,7 @@
                 year: 2026,
                 rating: '8.8',
                 type: 'KDrama',
+                isNsfw: false,
                 provider: 'DramaCool',
                 poster: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=80',
@@ -749,6 +1001,7 @@
                 year: 2026,
                 rating: '9.2',
                 type: 'Anime',
+                isNsfw: false,
                 provider: 'NontonAnimeID',
                 poster: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
@@ -765,6 +1018,7 @@
                 year: 2025,
                 rating: '8.5',
                 type: 'Movie',
+                isNsfw: false,
                 provider: 'Sarangfilm',
                 poster: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80',
@@ -781,6 +1035,7 @@
                 year: 2026,
                 rating: '8.4',
                 type: 'Movie',
+                isNsfw: false,
                 provider: 'Idlix',
                 poster: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1200&q=80',
@@ -797,6 +1052,7 @@
                 year: 2025,
                 rating: '8.8',
                 type: 'Series',
+                isNsfw: false,
                 provider: 'SoraStream',
                 poster: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=500&q=80',
                 backdrop: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
@@ -804,6 +1060,40 @@
                 episodes: 8,
                 links: [
                     { name: 'SoraStream 1080p', url: STREAM_SOURCES[6] },
+                    { name: 'HLS Stream • (.m3u8)', url: HLS_MASTER }
+                ]
+            },
+            {
+                id: 'm-nsfw-1',
+                title: 'Velvet Noir: Director Cut (18+)',
+                year: 2026,
+                rating: '8.3',
+                type: 'NSFW',
+                isNsfw: true,
+                provider: 'MidnightClub18',
+                poster: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Drama thriller neo-noir dewasa berating 18+ mengenai intrik rahasia di balik klub malam elit.',
+                episodes: 1,
+                links: [
+                    { name: 'Midnight18 VIP • 1080p', url: STREAM_SOURCES[5] },
+                    { name: 'HLS Adaptive • (.m3u8)', url: HLS_MASTER }
+                ]
+            },
+            {
+                id: 'm-nsfw-2',
+                title: 'Crimson Temptation (18+ Uncut)',
+                year: 2026,
+                rating: '8.1',
+                type: 'NSFW',
+                isNsfw: true,
+                provider: 'AfterHoursCinema',
+                poster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Serial misteri psikologis khusus penonton dewasa (18+) dengan alur penuh kejutan.',
+                episodes: 6,
+                links: [
+                    { name: 'AfterHours Direct • 1080p', url: STREAM_SOURCES[7] },
                     { name: 'HLS Stream • (.m3u8)', url: HLS_MASTER }
                 ]
             }
@@ -816,6 +1106,12 @@
             homeTypeFilter: 'ALL',
             searchCat: 'ALL',
             libraryTab: 'watching',
+            nsfwMedia: JSON.parse(localStorage.getItem('cs3_nsfw_media') || 'false'),
+            nsfwExt: JSON.parse(localStorage.getItem('cs3_nsfw_ext') || 'false'),
+            preferredMedia: JSON.parse(localStorage.getItem('cs3_pref_media') || '["Movie","Series","Anime","KDrama"]'),
+            pinnedPlugins: JSON.parse(localStorage.getItem('cs3_pinned_plugins') || '["Sarangfilm"]'),
+            disabledPlugins: JSON.parse(localStorage.getItem('cs3_disabled_plugins') || '[]'),
+            connectedTrackers: JSON.parse(localStorage.getItem('cs3_trackers') || '[]'),
             repos: JSON.parse(localStorage.getItem('cs3_repos')) || INITIAL_REPOS,
             bookmarks: JSON.parse(localStorage.getItem('cs3_bookmarks')) || ['m-1', 'm-2'],
             history: JSON.parse(localStorage.getItem('cs3_history')) || ['m-1'],
@@ -827,180 +1123,296 @@
         let currentEp = 1;
         let currentLinkIdx = 0;
         let hlsObj = null;
+        let playerSpeedIdx = 0;
+        const PLAYER_SPEEDS = [1.0, 1.25, 1.5, 2.0, 0.75];
+        let isPlayerZoomFill = false;
+        let isEpisodeReversed = false;
+        let currentSubTrackUrl = null;
+        let subDelaySeconds = 0;
 
         function saveAppState() {
-            try {
-                localStorage.setItem('cs3_theme', state.theme);
-                localStorage.setItem('cs3_provider', state.activeProvider);
-                localStorage.setItem('cs3_repos', JSON.stringify(state.repos));
-                localStorage.setItem('cs3_bookmarks', JSON.stringify(state.bookmarks));
-                localStorage.setItem('cs3_history', JSON.stringify(state.history));
-                localStorage.setItem('cs3_downloads', JSON.stringify(state.downloads));
-            } catch (_) {}
+            localStorage.setItem('cs3_theme', state.theme);
+            localStorage.setItem('cs3_provider', state.activeProvider);
+            localStorage.setItem('cs3_nsfw_media', JSON.stringify(state.nsfwMedia));
+            localStorage.setItem('cs3_nsfw_ext', JSON.stringify(state.nsfwExt));
+            localStorage.setItem('cs3_pref_media', JSON.stringify(state.preferredMedia));
+            localStorage.setItem('cs3_pinned_plugins', JSON.stringify(state.pinnedPlugins));
+            localStorage.setItem('cs3_disabled_plugins', JSON.stringify(state.disabledPlugins));
+            localStorage.setItem('cs3_trackers', JSON.stringify(state.connectedTrackers));
+            localStorage.setItem('cs3_repos', JSON.stringify(state.repos));
+            localStorage.setItem('cs3_bookmarks', JSON.stringify(state.bookmarks));
+            localStorage.setItem('cs3_history', JSON.stringify(state.history));
+            localStorage.setItem('cs3_downloads', JSON.stringify(state.downloads));
         }
 
         function showSnackbar(msg) {
             const el = document.getElementById('snackbar');
             el.textContent = msg;
             el.classList.remove('hidden');
-            clearTimeout(el._timer);
-            el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+            clearTimeout(window._sbTimer);
+            window._sbTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
-        // Buat item katalog otomatis untuk setiap ekstensi baru dari repo
-        function generateCatalogForPlugins(plugins) {
-            const posters = [
-                'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80',
-                'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=500&q=80',
-                'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=80',
-                'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80'
-            ];
-            const titles = ['Aether Skyward', 'Neo Tokyo Drift', 'The Silent Kingdom', 'Stellar Odyssey'];
+        // ==================== FILTER NSFW & PERIZINAN ====================
+        function isNsfwAllowed() {
+            return Boolean(state.nsfwMedia && state.nsfwExt);
+        }
 
-            plugins.forEach((pluginName, idx) => {
-                if (!MEDIA_CATALOG.some(m => m.provider === pluginName)) {
-                    const isAnime = /anime|otaku|sameha|kurama|anichin|oploverz/i.test(pluginName);
-                    const isDrama = /drama|kisskh/i.test(pluginName);
-                    const pImg = posters[idx % posters.length];
-                    MEDIA_CATALOG.unshift({
-                        id: 'dyn-' + pluginName.toLowerCase().replace(/[^a-z0-9]/g, '') + '-' + idx,
-                        title: `${titles[idx % titles.length]} (${pluginName})`,
-                        year: 2026,
-                        rating: '8.9',
-                        type: isAnime ? 'Anime' : isDrama ? 'KDrama' : 'Movie',
-                        provider: pluginName,
-                        poster: pImg,
-                        backdrop: pImg.replace('w=500', 'w=1200'),
-                        desc: `Tayangan langsung dari ekstensi ${pluginName} dengan dukungan subtitle Indonesia dan server HD.`,
-                        episodes: isAnime || isDrama ? 12 : 1,
-                        links: [
-                            { name: `${pluginName} Server 1 • 1080p`, url: STREAM_SOURCES[idx % STREAM_SOURCES.length] },
-                            { name: 'HLS Adaptive • (.m3u8)', url: HLS_MASTER }
-                        ]
-                    });
+        function getFilteredCatalog() {
+            return MEDIA_CATALOG.filter(item => {
+                if (item.isNsfw && !isNsfwAllowed()) return false;
+                if (state.disabledPlugins.includes(item.provider)) return false;
+                return true;
+            });
+        }
+
+        function toggleNsfwSetting(scope, enabled) {
+            if (scope === 'media') state.nsfwMedia = enabled;
+            if (scope === 'ext') state.nsfwExt = enabled;
+            if (scope === 'both') {
+                state.nsfwMedia = enabled;
+                state.nsfwExt = enabled;
+            }
+
+            if (isNsfwAllowed()) {
+                if (!state.preferredMedia.includes('NSFW')) state.preferredMedia.push('NSFW');
+            } else {
+                state.preferredMedia = state.preferredMedia.filter(x => x !== 'NSFW');
+                if (state.homeTypeFilter === 'NSFW') state.homeTypeFilter = 'ALL';
+                if (state.searchCat === 'NSFW') state.searchCat = 'ALL';
+            }
+
+            saveAppState();
+            syncPermissionUi();
+            renderHomeScreen();
+            renderSearchPage();
+            renderInstalledRepos();
+            renderRepoDirectory();
+            showSnackbar(isNsfwAllowed() ? 'Mode 18+ (NSFW) diaktifkan' : 'Mode Aman (SFW) aktif — Konten 18+ disembunyikan');
+        }
+
+        function syncPermissionUi() {
+            const tMedia = document.getElementById('toggle-nsfw-media');
+            const tExt = document.getElementById('toggle-nsfw-ext');
+            if (tMedia) tMedia.checked = state.nsfwMedia;
+            if (tExt) tExt.checked = state.nsfwExt;
+
+            const allowed = isNsfwAllowed();
+            const badge = document.getElementById('nsfw-badge-status');
+            if (badge) {
+                badge.textContent = allowed ? '18+ Aktif' : 'Mode Aman (SFW)';
+                badge.className = allowed
+                    ? 'px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[10px] font-bold text-rose-300'
+                    : 'px-2 py-0.5 rounded bg-card border border-subtle text-[10px] font-bold text-sub';
+            }
+
+            document.getElementById('chip-home-nsfw')?.classList.toggle('hidden', !allowed);
+            document.getElementById('scat-nsfw-chip')?.classList.toggle('hidden', !allowed);
+            document.getElementById('pmedia-nsfw-chip')?.classList.toggle('hidden', !allowed);
+
+            const extText = document.getElementById('ext-nsfw-text');
+            const extBtn = document.getElementById('ext-nsfw-quickbtn');
+            if (extText) extText.textContent = allowed ? 'Aktif (Repo & ekstensi 18+ ditampilkan)' : 'Nonaktif (Ekstensi 18+ disembunyikan)';
+            if (extBtn) extBtn.textContent = allowed ? 'Matikan 18+' : 'Aktifkan 18+';
+
+            document.querySelectorAll('.pmedia-chip').forEach(btn => {
+                const key = btn.dataset.pmedia;
+                const active = state.preferredMedia.includes(key);
+                if (key === 'NSFW') {
+                    btn.className = active
+                        ? 'pmedia-chip px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white'
+                        : 'pmedia-chip px-3 py-1 rounded-full text-xs font-medium bg-card text-sub border border-subtle';
+                } else {
+                    btn.className = active
+                        ? 'pmedia-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent'
+                        : 'pmedia-chip px-3 py-1 rounded-full text-xs font-medium bg-card text-sub border border-subtle';
                 }
             });
         }
 
-        function getActivePlugins() {
-            const out = [];
-            state.repos.forEach(r => {
-                if (r.enabled) {
-                    r.plugins.forEach(p => { if (!out.includes(p)) out.push(p); });
+        function togglePreferredMedia(type) {
+            if (state.preferredMedia.includes(type)) {
+                if (state.preferredMedia.length === 1) {
+                    showSnackbar('Minimal satu kategori media harus dipilih');
+                    return;
                 }
-            });
-            return out;
+                state.preferredMedia = state.preferredMedia.filter(t => t !== type);
+            } else {
+                state.preferredMedia.push(type);
+            }
+            saveAppState();
+            syncPermissionUi();
+            renderHomeScreen();
         }
 
-        // ==================== NAVIGASI HALAMAN ====================
-        function navigateTo(screen) {
+        function toggleTrackerSync(name) {
+            if (state.connectedTrackers.includes(name)) {
+                state.connectedTrackers = state.connectedTrackers.filter(t => t !== name);
+                showSnackbar(`Koneksi ${name} diputus`);
+            } else {
+                state.connectedTrackers.push(name);
+                showSnackbar(`Terhubung ke ${name} Sync`);
+            }
+            saveAppState();
+            syncTrackerUi();
+        }
+
+        function syncTrackerUi() {
+            ['AniList', 'MAL', 'MDL'].forEach(name => {
+                const btn = document.getElementById('sync-btn-' + name);
+                if (!btn) return;
+                const connected = state.connectedTrackers.includes(name);
+                btn.className = connected
+                    ? 'p-2.5 rounded-xl bg-accent-soft border border-accent text-center transition'
+                    : 'p-2.5 rounded-xl bg-card border border-subtle text-center transition';
+                btn.querySelector('p:last-child').textContent = connected ? 'Terhubung ✓' : 'Ketuk hubungkan';
+            });
+        }
+
+        // ==================== NAVIGASI UTAMA ====================
+        function navigateTo(tab) {
             document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
-            document.getElementById('screen-' + screen).classList.remove('hidden');
+            document.getElementById('screen-' + tab).classList.remove('hidden');
 
             document.querySelectorAll('.m3-nav-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === screen);
+                btn.classList.toggle('active', btn.dataset.tab === tab);
             });
 
-            if (screen === 'home') renderHomeScreen();
-            if (screen === 'search') renderSearchPage();
-            if (screen === 'library') renderLibraryPage();
-            if (screen === 'downloads') renderDownloadsPage();
-            if (screen === 'settings') updateSettingsSummary();
-            window.scrollTo(0, 0);
+            if (tab === 'home') renderHomeScreen();
+            if (tab === 'search') renderSearchPage();
+            if (tab === 'library') renderLibraryPage();
+            if (tab === 'downloads') renderDownloadsPage();
+            if (tab === 'settings') {
+                updateSettingsSummary();
+                syncPermissionUi();
+                syncTrackerUi();
+            }
         }
 
-        // ==================== RENDER BERANDA (PERSIS CLOUDSTREAM 3) ====================
+        // ==================== BERANDA (HOME SCREEN) ====================
+        function getActivePlugins() {
+            const set = new Set();
+            state.repos.filter(r => r.enabled && (!r.isNsfw || isNsfwAllowed())).forEach(r => {
+                (r.plugins || []).forEach(p => {
+                    if (!state.disabledPlugins.includes(p)) set.add(p);
+                });
+            });
+            const list = Array.from(set);
+            list.sort((a, b) => {
+                const ap = state.pinnedPlugins.includes(a) ? 0 : 1;
+                const bp = state.pinnedPlugins.includes(b) ? 0 : 1;
+                return ap - bp;
+            });
+            return list;
+        }
+
         function setHomeTypeFilter(type) {
             state.homeTypeFilter = type;
-            document.querySelectorAll('.home-chip').forEach(c => {
-                if (c.dataset.homeChip === type) {
-                    c.className = 'home-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent transition';
+            document.querySelectorAll('.home-chip').forEach(chip => {
+                if (chip.dataset.homeChip === type) {
+                    chip.classList.remove('bg-black/60', 'text-white/80', 'border', 'border-white/15');
+                    chip.classList.add('bg-accent');
                 } else {
-                    c.className = 'home-chip px-3 py-1 rounded-full text-xs font-medium bg-black/60 text-white/80 border border-white/15 transition';
+                    chip.classList.remove('bg-accent');
+                    chip.classList.add('bg-black/60', 'text-white/80', 'border', 'border-white/15');
                 }
             });
             renderHomeScreen();
         }
 
         function renderHomeScreen() {
-            const activePlugins = getActivePlugins();
-            let pool = MEDIA_CATALOG.filter(m => activePlugins.includes(m.provider));
-            if (pool.length === 0) pool = MEDIA_CATALOG;
-
-            if (state.homeTypeFilter !== 'ALL') {
-                const filteredByType = pool.filter(m => m.type === state.homeTypeFilter);
-                if (filteredByType.length > 0) pool = filteredByType;
-            }
-
-            // Filter sumber jika memilih 1 ekstensi spesifik (misal Sarangfilm)
-            let providerPool = state.activeProvider === 'Semua Sumber'
-                ? pool
-                : pool.filter(m => m.provider === state.activeProvider);
-            if (providerPool.length === 0) providerPool = pool;
-
-            // Hero Poster Utama
-            const hero = providerPool[0] || pool[0];
-            if (hero) {
-                currentHeroId = hero.id;
-                document.getElementById('hero-backdrop').src = hero.backdrop;
-                document.getElementById('hero-tag-provider').textContent = hero.provider;
-                document.getElementById('hero-tag-meta').textContent = `${hero.year} • ★ ${hero.rating} • ${hero.type}`;
-                document.getElementById('hero-title').textContent = hero.title;
-                document.getElementById('hero-bookmark-label').textContent = state.bookmarks.includes(hero.id) ? 'Ditandai' : 'Tandai';
-            }
-
             document.getElementById('fab-provider-name').textContent = state.activeProvider;
+            const visibleCatalog = getFilteredCatalog();
 
-            // Baris-baris berurutan persis aplikasi CloudStream asli
-            const continueList = state.history.map(id => pool.find(m => m.id === id)).filter(Boolean);
-            const rows = [
-                { title: 'Lanjutkan Menonton', items: continueList, isContinue: true },
-                { title: state.activeProvider === 'Semua Sumber' ? 'Sedang Tren' : `Populer di ${state.activeProvider}`, items: providerPool },
-                { title: 'Rilis Terbaru', items: [...pool].sort((a, b) => b.year - a.year) },
-                { title: 'Film Pilihan', items: pool.filter(m => m.type === 'Movie') },
-                { title: 'Anime & Donghua', items: pool.filter(m => m.type === 'Anime') },
-                { title: 'Serial & Drama Asia', items: pool.filter(m => m.type === 'Series' || m.type === 'KDrama') }
-            ];
+            let pool = visibleCatalog.filter(item => {
+                const matchProv = state.activeProvider === 'Semua Sumber' || item.provider === state.activeProvider;
+                const matchType = state.homeTypeFilter === 'ALL' || item.type === state.homeTypeFilter;
+                return matchProv && matchType;
+            });
 
-            document.getElementById('home-rows').innerHTML = rows.map(row => {
-                if (!row.items || row.items.length === 0) return '';
-                return `
-                    <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h2 class="font-display font-bold text-sm md:text-base text-main">${row.title}</h2>
-                            <button onclick="navigateTo('search')" class="text-xs font-semibold text-accent">Lihat semua ›</button>
-                        </div>
-                        <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-                            ${row.items.map(item => renderPosterTile(item, 'w-[116px] sm:w-[140px] shrink-0', row.isContinue)).join('')}
-                        </div>
+            if (pool.length === 0) {
+                pool = visibleCatalog.filter(item => state.homeTypeFilter === 'ALL' || item.type === state.homeTypeFilter);
+            }
+            if (pool.length === 0) pool = visibleCatalog;
+
+            const hero = pool[0] || MEDIA_CATALOG[0];
+            currentHeroId = hero.id;
+            document.getElementById('hero-backdrop').src = hero.backdrop;
+            document.getElementById('hero-tag-provider').textContent = hero.provider;
+            document.getElementById('hero-tag-meta').textContent = `${hero.year} • ★ ${hero.rating} • ${hero.type}`;
+            document.getElementById('hero-title').textContent = hero.title;
+            document.getElementById('hero-bookmark-label').textContent = state.bookmarks.includes(hero.id) ? 'Ditandai' : 'Tandai';
+
+            const rows = [];
+            const historyItems = visibleCatalog.filter(m => state.history.includes(m.id));
+            if (historyItems.length > 0) {
+                rows.push({ title: 'Lanjutkan Menonton', items: historyItems });
+            }
+
+            rows.push({ title: `Terbaru di ${state.activeProvider}`, items: pool });
+            rows.push({ title: 'Sedang Tren Hari Ini', items: [...visibleCatalog].sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating)) });
+
+            if (state.preferredMedia.includes('Movie')) {
+                rows.push({ title: 'Film Pilihan', items: visibleCatalog.filter(m => m.type === 'Movie') });
+            }
+            if (state.preferredMedia.includes('Anime')) {
+                rows.push({ title: 'Anime & Donghua', items: visibleCatalog.filter(m => m.type === 'Anime') });
+            }
+            if (state.preferredMedia.includes('KDrama') || state.preferredMedia.includes('Series')) {
+                rows.push({ title: 'Serial TV & Drama Asia', items: visibleCatalog.filter(m => m.type === 'KDrama' || m.type === 'Series') });
+            }
+            if (isNsfwAllowed()) {
+                const nsfwItems = visibleCatalog.filter(m => m.isNsfw || m.type === 'NSFW');
+                if (nsfwItems.length > 0) {
+                    rows.push({ title: 'Koleksi Dewasa (18+ / NSFW)', items: nsfwItems });
+                }
+            }
+
+            const container = document.getElementById('home-rows');
+            container.innerHTML = rows.filter(r => r.items.length > 0).map(row => `
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 class="font-display text-sm md:text-base font-bold text-main">${row.title}</h2>
+                        <button onclick="navigateTo('search')" class="text-xs font-semibold text-accent">Lainnya ›</button>
                     </div>
-                `;
-            }).join('');
+                    <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                        ${row.items.map(item => createPosterCard(item, true)).join('')}
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function renderPosterTile(item, sizeCls = 'w-full', showProgress = false) {
+        function createPosterCard(item, isRowCard = false) {
+            const widthClass = isRowCard ? 'w-28 sm:w-32 md:w-36 shrink-0' : 'w-full';
             return `
-                <div onclick="openMediaDetail('${item.id}', false)" class="${sizeCls} cursor-pointer group">
-                    <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-card border border-subtle group-hover:border-accent transition">
-                        <img src="${item.poster}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover">
-                        <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-accent">${item.provider}</span>
-                        <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-amber-400">★ ${item.rating}</span>
-                        ${showProgress ? '<div class="absolute bottom-0 inset-x-0 h-1 bg-black/70"><div class="h-full bg-accent w-1/2"></div></div>' : ''}
+                <div onclick="openMediaDetail('${item.id}', false)" class="${widthClass} group cursor-pointer">
+                    <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-card border border-subtle">
+                        <img src="${item.poster}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <div class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold text-amber-400">★ ${item.rating}</div>
+                        ${item.isNsfw ? `<div class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-rose-600 text-[9px] font-bold text-white">18+</div>` : ''}
+                        <div class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-semibold text-accent">${item.provider}</div>
                     </div>
                     <p class="mt-1.5 text-xs font-medium text-main line-clamp-1">${item.title}</p>
+                    <p class="text-[10px] text-sub">${item.year} • ${item.type}</p>
                 </div>
             `;
         }
 
-        // ==================== PEMILIH SUMBER AKTIF (SARANGFILM DLL) ====================
+        // ==================== PEMILIH SUMBER AKTIF ([= Sarangfilm]) ====================
         function openSourceSheet() {
             const plugins = ['Semua Sumber', ...getActivePlugins()];
-            document.getElementById('source-sheet-list').innerHTML = plugins.map(name => {
+            const listEl = document.getElementById('source-sheet-list');
+            listEl.innerHTML = plugins.map(name => {
                 const active = state.activeProvider === name;
+                const pinned = state.pinnedPlugins.includes(name);
                 return `
-                    <button onclick="selectProviderSource('${encodeURIComponent(name)}')" class="w-full px-4 py-3 rounded-2xl flex items-center justify-between text-left ${active ? 'bg-accent-soft border border-accent' : 'bg-card border border-subtle'}">
-                        <span class="text-sm font-bold ${active ? 'text-accent' : 'text-main'}">${name}</span>
-                        ${active ? '<span class="text-xs font-bold text-accent">✓ Aktif</span>' : ''}
+                    <button onclick="selectActiveProvider('${name}')" class="w-full p-3 rounded-2xl flex items-center justify-between text-left transition ${active ? 'bg-accent-soft border border-accent' : 'bg-card border border-subtle hover:border-white/20'}">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2.5 h-2.5 rounded-full ${active ? 'bg-[var(--accent)]' : 'bg-gray-600'}"></div>
+                            <span class="text-sm font-semibold ${active ? 'text-accent' : 'text-main'}">${name}</span>
+                            ${pinned ? '<span class="text-[10px] text-amber-400">📌</span>' : ''}
+                        </div>
+                        <span class="text-[11px] text-sub">${active ? 'Aktif' : 'Pilih'}</span>
                     </button>
                 `;
             }).join('');
@@ -1011,135 +1423,27 @@
             document.getElementById('source-sheet').classList.add('hidden');
         }
 
-        function selectProviderSource(encodedName) {
-            state.activeProvider = decodeURIComponent(encodedName);
+        function selectActiveProvider(name) {
+            state.activeProvider = name;
             saveAppState();
             closeSourceSheet();
             renderHomeScreen();
-            showSnackbar(`Sumber diubah ke ${state.activeProvider}`);
+            showSnackbar(`Sumber diubah ke ${name}`);
         }
 
-        // ==================== HALAMAN CARI ====================
-        function setSearchCategory(cat) {
-            state.searchCat = cat;
-            document.querySelectorAll('.scat-chip').forEach(btn => {
-                btn.className = btn.dataset.scat === cat
-                    ? 'scat-chip px-3 py-1 rounded-full text-xs font-semibold bg-accent'
-                    : 'scat-chip px-3 py-1 rounded-full text-xs font-medium bg-card text-sub border border-subtle';
-            });
-            renderSearchPage();
-        }
-
-        function clearSearchInput() {
-            document.getElementById('search-box').value = '';
-            renderSearchPage();
-        }
-
-        function renderSearchPage() {
-            const q = document.getElementById('search-box').value.trim().toLowerCase();
-            document.getElementById('search-clear-btn').classList.toggle('hidden', q.length === 0);
-            const sort = document.getElementById('search-sort').value;
-            const activePlugins = getActivePlugins();
-
-            let list = MEDIA_CATALOG.filter(m => {
-                const okPlugin = activePlugins.length === 0 || activePlugins.includes(m.provider);
-                const okCat = state.searchCat === 'ALL' || m.type === state.searchCat;
-                const okQ = !q || m.title.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q);
-                return okPlugin && okCat && okQ;
-            });
-
-            if (sort === 'newest') list = [...list].sort((a, b) => b.year - a.year);
-            else if (sort === 'rating') list = [...list].sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
-            else if (sort === 'az') list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-
-            document.getElementById('search-summary').textContent = `${list.length} hasil ditemukan`;
-            document.getElementById('search-results-grid').innerHTML = list.map(item => renderPosterTile(item)).join('');
-        }
-
-        // ==================== PUSTAKA & UNDUHAN ====================
-        function setLibraryTab(tab) {
-            state.libraryTab = tab;
-            document.querySelectorAll('.ltab-btn').forEach(b => {
-                b.className = b.dataset.ltab === tab
-                    ? 'ltab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-accent whitespace-nowrap'
-                    : 'ltab-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-card text-sub whitespace-nowrap';
-            });
-            renderLibraryPage();
-        }
-
-        function renderLibraryPage() {
-            const ids = state.libraryTab === 'history' ? state.history : state.bookmarks;
-            const items = ids.map(id => MEDIA_CATALOG.find(m => m.id === id)).filter(Boolean);
-            document.getElementById('library-count').textContent = `${items.length} item`;
-            document.getElementById('library-empty').classList.toggle('hidden', items.length > 0);
-            document.getElementById('library-grid').innerHTML = items.map(item => renderPosterTile(item)).join('');
-        }
-
-        function toggleBookmarkById(id) {
-            if (!id) return;
-            const idx = state.bookmarks.indexOf(id);
-            if (idx === -1) {
-                state.bookmarks.unshift(id);
-                showSnackbar('Ditambahkan ke Pustaka');
-            } else {
-                state.bookmarks.splice(idx, 1);
-                showSnackbar('Dihapus dari Pustaka');
-            }
-            saveAppState();
-            renderHomeScreen();
-            if (currentDetailId === id) {
-                document.getElementById('detail-bm-text').textContent = state.bookmarks.includes(id) ? 'Ditandai' : 'Tandai';
-            }
-        }
-
-        function downloadCurrentMedia() {
-            const item = MEDIA_CATALOG.find(m => m.id === currentDetailId);
-            if (!item) return;
-            if (!state.downloads.some(d => d.id === item.id)) {
-                state.downloads.unshift({ id: item.id, title: item.title, provider: item.provider, poster: item.poster, size: '512 MB' });
-                saveAppState();
-                showSnackbar(`Mengunduh ${item.title}... Selesai!`);
-            } else {
-                showSnackbar('Sudah tersimpan di Unduhan');
-            }
-        }
-
-        function renderDownloadsPage() {
-            const box = document.getElementById('downloads-container');
-            const empty = document.getElementById('downloads-empty');
-            document.getElementById('dl-storage-pill').textContent = `${state.downloads.length * 512} MB`;
-            empty.classList.toggle('hidden', state.downloads.length > 0);
-            box.innerHTML = state.downloads.map(d => `
-                <div class="p-3 rounded-2xl bg-surface border border-subtle flex items-center justify-between gap-3">
-                    <div onclick="openMediaDetail('${d.id}', true)" class="flex items-center gap-3 cursor-pointer">
-                        <img src="${d.poster}" class="w-11 h-14 rounded-lg object-cover">
-                        <div>
-                            <p class="text-sm font-bold text-main">${d.title}</p>
-                            <p class="text-xs text-sub">${d.provider} • ${d.size} • <span class="text-accent">Offline</span></p>
-                        </div>
-                    </div>
-                    <button onclick="deleteDownloadItem('${d.id}')" class="px-3 py-1.5 rounded-xl bg-card text-xs text-red-400 font-semibold">Hapus</button>
-                </div>
-            `).join('');
-        }
-
-        function deleteDownloadItem(id) {
-            state.downloads = state.downloads.filter(d => d.id !== id);
-            saveAppState();
-            renderDownloadsPage();
-            showSnackbar('Unduhan dihapus');
-        }
-
-        // ==================== HALAMAN EKSTENSI & REPOSITORI ASLI ====================
+        // ==================== EKSTENSI, REPO & CONTOH MOD ====================
         function openExtensionsScreen() {
             document.getElementById('extensions-overlay').classList.remove('hidden');
+            syncPermissionUi();
             renderRepoDirectory();
+            renderInstalledPlugins();
             renderInstalledRepos();
         }
 
         function closeExtensionsScreen() {
             document.getElementById('extensions-overlay').classList.add('hidden');
             renderHomeScreen();
+            updateSettingsSummary();
         }
 
         function openAddRepoDialog() {
@@ -1150,440 +1454,223 @@
             document.getElementById('add-repo-dialog').classList.add('hidden');
         }
 
-        async function scanOnlineRepos() {
-            const btn = document.getElementById('btn-scan-repos');
-            btn.textContent = 'Memindai...';
-            try {
-                const res = await fetchWithCorsFallback('https://api.github.com/search/repositories?q=cloudstream+extensions&sort=updated&per_page=5');
-                if (res && res.ok) {
-                    const json = await res.json();
-                    (json.items || []).forEach(r => {
-                        const rawUrl = `https://raw.githubusercontent.com/${r.full_name}/builds/repo.json`;
-                        if (!REPO_DIRECTORY.some(x => x.url === rawUrl)) {
-                            REPO_DIRECTORY.unshift({
-                                name: r.name,
-                                author: r.owner.login,
-                                url: rawUrl,
-                                plugins: [r.owner.login + 'Ext', 'MultiStream']
-                            });
-                        }
-                    });
-                }
-                showSnackbar('Indeks repositori GitHub diperbarui');
-            } catch (_) {
-                showSnackbar('Menampilkan direktori repositori terverifikasi');
-            } finally {
-                btn.textContent = 'Pindai Online';
-                renderRepoDirectory();
+        function openCustomModDialog() {
+            document.getElementById('custom-mod-dialog').classList.remove('hidden');
+        }
+
+        function closeCustomModDialog() {
+            document.getElementById('custom-mod-dialog').classList.add('hidden');
+        }
+
+        function createCustomExtensionMod() {
+            const modName = document.getElementById('mod-name').value.trim();
+            const category = document.getElementById('mod-category').value;
+            const sampleTitle = document.getElementById('mod-sample-title').value.trim() || `${modName} Exclusive`;
+            const streamUrl = document.getElementById('mod-stream-url').value.trim() || STREAM_SOURCES[0];
+
+            if (!modName) {
+                showSnackbar('Masukkan nama ekstensi / mod terlebih dahulu');
+                return;
             }
+
+            if (category === 'NSFW' && !isNsfwAllowed()) {
+                showSnackbar('Aktifkan izin Konten 18+ (NSFW) di Pengaturan terlebih dahulu');
+                return;
+            }
+
+            let customRepo = state.repos.find(r => r.id === 'repo-custom-mods');
+            if (!customRepo) {
+                customRepo = {
+                    id: 'repo-custom-mods',
+                    name: 'Ekstensi & Mod Kustom Saya',
+                    shortcode: 'custom',
+                    url: 'local://custom-extensions',
+                    enabled: true,
+                    isNsfw: category === 'NSFW',
+                    plugins: []
+                };
+                state.repos.unshift(customRepo);
+            }
+
+            if (!customRepo.plugins.includes(modName)) {
+                customRepo.plugins.push(modName);
+            }
+
+            MEDIA_CATALOG.unshift({
+                id: 'mod-item-' + Date.now(),
+                title: sampleTitle,
+                year: 2026,
+                rating: '9.0',
+                type: category,
+                isNsfw: category === 'NSFW',
+                provider: modName,
+                poster: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80',
+                backdrop: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
+                desc: `Tayangan kustom yang dimuat langsung melalui mod ekstensi ${modName}.`,
+                episodes: 1,
+                links: [
+                    { name: `${modName} Direct Stream`, url: streamUrl },
+                    { name: 'HLS Backup • (.m3u8)', url: HLS_MASTER }
+                ]
+            });
+
+            state.activeProvider = modName;
+            saveAppState();
+            closeCustomModDialog();
+            renderInstalledPlugins();
+            renderInstalledRepos();
+            renderHomeScreen();
+            showSnackbar(`Mod "${modName}" berhasil dipasang & diaktifkan!`);
         }
 
         function renderRepoDirectory() {
-            const q = (document.getElementById('repo-search-input')?.value || '').trim().toLowerCase();
-            const list = REPO_DIRECTORY.filter(r =>
-                !q || r.name.toLowerCase().includes(q) || r.plugins.some(p => p.toLowerCase().includes(q))
-            );
-            document.getElementById('repo-directory-list').innerHTML = list.map(r => {
-                const installed = state.repos.some(ir => ir.url === r.url || ir.name === r.name);
-                const payload = encodeURIComponent(JSON.stringify(r));
+            const q = (document.getElementById('repo-search-input')?.value || '').toLowerCase().trim();
+            const listEl = document.getElementById('repo-directory-list');
+            const filtered = REPO_DIRECTORY.filter(r => {
+                if (r.isNsfw && !isNsfwAllowed()) return false;
+                return !q || r.name.toLowerCase().includes(q) || (r.shortcode || '').toLowerCase().includes(q) || r.plugins.some(p => p.toLowerCase().includes(q));
+            });
+
+            listEl.innerHTML = filtered.map(repo => {
+                const installed = state.repos.some(r => r.url === repo.url);
                 return `
                     <div class="p-3 rounded-xl bg-card border border-subtle flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-xs font-bold text-main truncate">${r.name}</p>
-                            <p class="text-[11px] text-sub truncate">${r.plugins.join(', ')}</p>
+                            <div class="flex items-center gap-2">
+                                <p class="text-xs font-bold text-main truncate">${repo.name}</p>
+                                ${repo.shortcode ? `<span class="px-1.5 py-0.5 rounded bg-accent-soft text-[9px] font-bold uppercase">${repo.shortcode}</span>` : ''}
+                                ${repo.isNsfw ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-[9px] font-bold text-white">18+</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-sub truncate mt-0.5">${repo.plugins.join(', ')}</p>
                         </div>
-                        ${installed
-                            ? '<span class="px-3 py-1 rounded-full bg-surface text-accent text-[11px] font-bold shrink-0">Terpasang</span>'
-                            : `<button onclick="installRepoPayload('${payload}')" class="px-3 py-1 rounded-full bg-accent text-[11px] font-bold shrink-0">Unduh</button>`
-                        }
+                        <button onclick="installDirectoryRepo('${repo.url}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${installed ? 'bg-white/10 text-sub' : 'bg-accent'}">
+                            ${installed ? 'Terpasang' : '+ Pasang'}
+                        </button>
                     </div>
                 `;
             }).join('');
         }
 
-        function installRepoPayload(encoded) {
-            const repo = JSON.parse(decodeURIComponent(encoded));
-            installRepoObject(repo.name, repo.url, repo.plugins);
+        function renderInstalledPlugins() {
+            const allPlugins = new Set();
+            state.repos.filter(r => r.enabled && (!r.isNsfw || isNsfwAllowed())).forEach(r => {
+                (r.plugins || []).forEach(p => allPlugins.add(p));
+            });
+            const list = Array.from(allPlugins);
+            document.getElementById('installed-plugin-count').textContent = list.length;
+
+            const container = document.getElementById('installed-plugins-list');
+            container.innerHTML = list.map(p => {
+                const enabled = !state.disabledPlugins.includes(p);
+                const pinned = state.pinnedPlugins.includes(p);
+                return `
+                    <div class="p-2.5 rounded-xl bg-card border border-subtle flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <button onclick="togglePinPlugin('${p}')" class="text-xs px-1.5 py-1 rounded ${pinned ? 'bg-amber-500/20 text-amber-300' : 'text-sub hover:text-main'}" title="Sematkan Sumber">📌</button>
+                            <span class="text-xs font-bold truncate ${enabled ? 'text-main' : 'text-sub line-through'}">${p}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="selectActiveProvider('${p}'); closeExtensionsScreen();" class="px-2.5 py-1 rounded-full bg-accent-soft text-[10px] font-bold">Buka</button>
+                            <label class="m3-switch scale-75">
+                                <input type="checkbox" ${enabled ? 'checked' : ''} onchange="togglePluginEnabled('${p}', this.checked)">
+                                <span class="m3-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        async function handleInstallRepoFromUrl() {
-            const nameVal = document.getElementById('input-repo-name').value.trim();
-            const urlVal = document.getElementById('input-repo-url').value.trim();
-            if (!urlVal) {
-                showSnackbar('Masukkan URL repo.json terlebih dahulu');
+        function togglePinPlugin(name) {
+            if (state.pinnedPlugins.includes(name)) {
+                state.pinnedPlugins = state.pinnedPlugins.filter(p => p !== name);
+            } else {
+                state.pinnedPlugins.push(name);
+                showSnackbar(`${name} disematkan di urutan teratas`);
+            }
+            saveAppState();
+            renderInstalledPlugins();
+        }
+
+        function togglePluginEnabled(name, enabled) {
+            if (enabled) {
+                state.disabledPlugins = state.disabledPlugins.filter(p => p !== name);
+            } else {
+                if (!state.disabledPlugins.includes(name)) state.disabledPlugins.push(name);
+            }
+            saveAppState();
+            renderInstalledPlugins();
+        }
+
+        function installDirectoryRepo(url) {
+            const found = REPO_DIRECTORY.find(r => r.url === url);
+            if (!found) return;
+            if (found.isNsfw && !isNsfwAllowed()) {
+                showSnackbar('Aktifkan izin Konten 18+ (NSFW) di Pengaturan terlebih dahulu');
                 return;
             }
-            showSnackbar('Mengambil manifest repo.json via CORS Proxy...');
-            let detectedPlugins = [];
-            let detectedName = nameVal;
-
-            try {
-                const resp = await fetchWithCorsFallback(urlVal);
-                if (resp && resp.ok) {
-                    const data = await resp.json();
-                    if (data.name && !detectedName) detectedName = data.name;
-                    if (Array.isArray(data.pluginLists)) {
-                        // Coba ambil nama plugin asli dari daftar pluginLists di repo.json
-                        try {
-                            const plResp = await fetchWithCorsFallback(data.pluginLists[0]);
-                            if (plResp && plResp.ok) {
-                                const plArr = await plResp.json();
-                                if (Array.isArray(plArr)) {
-                                    detectedPlugins = plArr.slice(0, 8).map(p => p.name || p.internalName).filter(Boolean);
-                                }
-                            }
-                        } catch (_) {}
-                        if (detectedPlugins.length === 0) {
-                            detectedPlugins = data.pluginLists.slice(0, 5).map((_, idx) => `${detectedName || 'Ext'}_${idx + 1}`);
-                        }
-                    }
-                }
-            } catch (_) {}
-
-            if (!detectedName) {
-                detectedName = urlVal.replace(/^https?:\/\//i, '').split('/')[0] || 'Custom Repo';
-            }
-            if (detectedPlugins.length === 0) {
-                const base = detectedName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'CustomProvider';
-                detectedPlugins = [base, base + 'HD'];
-            }
-
-            installRepoObject(detectedName, urlVal, detectedPlugins);
-            document.getElementById('input-repo-name').value = '';
-            document.getElementById('input-repo-url').value = '';
-            closeAddRepoDialog();
-        }
-
-        function installRepoObject(name, url, plugins) {
-            if (state.repos.some(r => r.url === url && r.name === name)) {
+            if (state.repos.some(r => r.url === url)) {
                 showSnackbar('Repositori sudah terpasang');
                 return;
             }
-            state.repos.unshift({
-                id: 'r-' + Date.now(),
-                name,
-                url,
+            state.repos.push({
+                id: 'repo-' + Date.now(),
+                name: found.name,
+                shortcode: found.shortcode || '',
+                url: found.url,
                 enabled: true,
-                plugins
+                isNsfw: Boolean(found.isNsfw),
+                plugins: found.plugins
             });
-            generateCatalogForPlugins(plugins);
-            state.activeProvider = plugins[0] || state.activeProvider;
+            generateCatalogForPlugins(found.plugins, Boolean(found.isNsfw));
             saveAppState();
             renderRepoDirectory();
+            renderInstalledPlugins();
             renderInstalledRepos();
-            updateSettingsSummary();
-            showSnackbar(`Berhasil memasang ${name} (${plugins.length} ekstensi)`);
+            showSnackbar(`${found.name} berhasil dipasang (${found.plugins.length} ekstensi)`);
         }
 
-        function toggleRepoEnabled(id) {
-            const r = state.repos.find(x => x.id === id);
-            if (!r) return;
-            r.enabled = !r.enabled;
-            const active = getActivePlugins();
-            if (state.activeProvider !== 'Semua Sumber' && !active.includes(state.activeProvider)) {
-                state.activeProvider = active[0] || 'Semua Sumber';
-            }
-            saveAppState();
-            renderInstalledRepos();
-            updateSettingsSummary();
-        }
-
-        function removeInstalledRepo(id) {
-            state.repos = state.repos.filter(x => x.id !== id);
-            saveAppState();
-            renderInstalledRepos();
-            renderRepoDirectory();
-            updateSettingsSummary();
-            showSnackbar('Repositori dihapus');
-        }
-
-        function renderInstalledRepos() {
-            document.getElementById('installed-repo-count').textContent = state.repos.length;
-            document.getElementById('installed-repos-list').innerHTML = state.repos.map(r => `
-                <div class="p-3.5 rounded-2xl bg-surface border border-subtle flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold text-main truncate">${r.name}</p>
-                        <p class="text-[11px] text-sub truncate">${r.url}</p>
-                        <div class="flex flex-wrap gap-1 mt-1.5">
-                            ${r.plugins.map(p => `<span class="px-2 py-0.5 rounded bg-card text-[10px] text-accent font-medium">${p}</span>`).join('')}
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="toggleRepoEnabled('${r.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${r.enabled ? 'bg-accent-soft' : 'bg-card text-sub'}">${r.enabled ? 'Aktif' : 'Mati'}</button>
-                        <button onclick="removeInstalledRepo('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-card text-xs text-red-400 font-bold">✕</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // ==================== DETAIL & PEMUTAR VIDEO ====================
-        function openMediaDetail(id, autoPlay = false) {
-            const item = MEDIA_CATALOG.find(m => m.id === id);
-            if (!item) return;
-            currentDetailId = id;
-            currentEp = 1;
-            currentLinkIdx = 0;
-
-            state.history = [id, ...state.history.filter(x => x !== id)].slice(0, 20);
-            saveAppState();
-
-            document.getElementById('detail-cover-img').src = item.backdrop;
-            document.getElementById('detail-ext-pill').textContent = item.provider;
-            document.getElementById('detail-media-title').textContent = item.title;
-            document.getElementById('detail-media-year').textContent = item.year;
-            document.getElementById('detail-media-type').textContent = item.type;
-            document.getElementById('detail-media-rating').textContent = `★ ${item.rating}`;
-            document.getElementById('detail-media-desc').textContent = item.desc;
-            document.getElementById('detail-bm-text').textContent = state.bookmarks.includes(id) ? 'Ditandai' : 'Tandai';
-
-            // Reset player
-            const video = document.getElementById('cs-player');
-            stopHls();
-            video.pause();
-            video.removeAttribute('src');
-            video.load();
-            video.classList.add('hidden');
-            document.getElementById('player-poster-overlay').classList.remove('hidden');
-
-            // Render link extractor milik repo
-            renderExtractorButtons(item);
-
-            // Render daftar episode
-            const epBox = document.getElementById('detail-episodes-box');
-            const epList = document.getElementById('detail-episodes-list');
-            document.getElementById('detail-ep-count').textContent = `${item.episodes} Episode`;
-            let epHtml = '';
-            for (let i = 1; i <= item.episodes; i++) {
-                epHtml += `
-                    <button onclick="selectAndPlayEpisode(${i})" class="w-full p-3 rounded-xl bg-surface border border-subtle hover:border-accent flex items-center justify-between text-left transition">
-                        <div>
-                            <p class="text-xs font-bold text-main">Episode ${i}</p>
-                            <p class="text-[11px] text-sub">${item.provider} • Subtitle Indonesia</p>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center text-xs font-bold">▶</span>
-                    </button>
-                `;
-            }
-            epList.innerHTML = epHtml;
-            epBox.classList.remove('hidden');
-
-            document.getElementById('detail-screen').classList.remove('hidden');
-            if (autoPlay) playCurrentMedia();
-        }
-
-        function renderExtractorButtons(item) {
-            const links = item.links || [{ name: `${item.provider} Direct • 1080p`, url: STREAM_SOURCES[0] }];
-            document.getElementById('active-extractor-name').textContent = links[currentLinkIdx]?.name || 'Server 1';
-            document.getElementById('extractor-buttons').innerHTML = links.map((lk, idx) => `
-                <button onclick="switchExtractorLink(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${idx === currentLinkIdx ? 'bg-accent' : 'bg-card text-main border border-subtle'}">
-                    ${lk.name}
-                </button>
-            `).join('');
-        }
-
-        function switchExtractorLink(idx) {
-            currentLinkIdx = idx;
-            const item = MEDIA_CATALOG.find(m => m.id === currentDetailId);
-            if (!item) return;
-            renderExtractorButtons(item);
-            playCurrentMedia();
-        }
-
-        function selectAndPlayEpisode(ep) {
-            currentEp = ep;
-            showSnackbar(`Memutar Episode ${ep}...`);
-            playCurrentMedia();
-        }
-
-        function stopHls() {
-            if (hlsObj) {
-                try { hlsObj.destroy(); } catch (_) {}
-                hlsObj = null;
-            }
-        }
-
-        function playCurrentMedia() {
-            const item = MEDIA_CATALOG.find(m => m.id === currentDetailId);
-            if (!item) return;
-            const links = item.links || [{ name: 'Direct 1080p', url: STREAM_SOURCES[0] }];
-            let streamUrl = links[currentLinkIdx]?.url || STREAM_SOURCES[0];
-
-            if (currentEp > 1 && !streamUrl.includes('.m3u8')) {
-                streamUrl = STREAM_SOURCES[(currentEp - 1) % STREAM_SOURCES.length];
-            }
-
-            const video = document.getElementById('cs-player');
-            document.getElementById('player-poster-overlay').classList.add('hidden');
-            video.classList.remove('hidden');
-            stopHls();
-
-            const startPlayback = () => {
-                const p = video.play();
-                if (p && typeof p.catch === 'function') {
-                    p.catch(() => {
-                        video.muted = true;
-                        video.play().catch(() => {});
-                    });
-                }
-            };
-
-            if (streamUrl.includes('.m3u8') && window.Hls && window.Hls.isSupported()) {
-                hlsObj = new window.Hls();
-                hlsObj.loadSource(streamUrl);
-                hlsObj.attachMedia(video);
-                hlsObj.on(window.Hls.Events.MANIFEST_PARSED, startPlayback);
-                hlsObj.on(window.Hls.Events.ERROR, (_, data) => {
-                    if (data && data.fatal) {
-                        stopHls();
-                        video.src = STREAM_SOURCES[0];
-                        video.load();
-                        startPlayback();
-                    }
-                });
-            } else {
-                video.onerror = () => {
-                    if (video.src !== STREAM_SOURCES[0]) {
-                        video.src = STREAM_SOURCES[0];
-                        video.load();
-                        startPlayback();
-                    }
-                };
-                video.src = streamUrl;
-                video.load();
-                startPlayback();
-            }
-        }
-
-        function closeMediaDetail() {
-            const video = document.getElementById('cs-player');
-            stopHls();
-            video.pause();
-            video.removeAttribute('src');
-            video.load();
-            document.getElementById('detail-screen').classList.add('hidden');
-            renderHomeScreen();
-        }
-
-        // ==================== TEMA & BACKUP ====================
-        function applyTheme(themeName, notify = true) {
-            state.theme = themeName;
-            document.documentElement.setAttribute('data-theme', themeName);
-            saveAppState();
-            document.querySelectorAll('.t-card').forEach(c => {
-                if (c.dataset.tbtn === themeName) {
-                    c.classList.remove('border', 'border-subtle');
-                    c.classList.add('border-2', 'border-accent');
-                } else {
-                    c.classList.remove('border-2', 'border-accent');
-                    c.classList.add('border', 'border-subtle');
-                }
-            });
-            if (notify) showSnackbar('Tema diperbarui');
-        }
-
-        function updateSettingsSummary() {
-            const totalPlugins = getActivePlugins().length;
-            document.getElementById('settings-ext-subtitle').textContent = `${state.repos.length} repositori terpasang • ${totalPlugins} ekstensi aktif`;
-        }
-
-        function exportBackupJson() {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'cloudstream_backup.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showSnackbar('File backup diunduh');
-        }
-
-        function resetAllData() {
-            localStorage.clear();
-            location.reload();
-        }
-
-        // ==================== MULTI-CORS PROXY & DUKUNGAN PWA ====================
-        async function fetchWithCorsFallback(targetUrl) {
-            const candidates = [
-                targetUrl,
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-                `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-            ];
-            for (const u of candidates) {
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 7000);
-                    const res = await fetch(u, { signal: controller.signal });
-                    clearTimeout(timer);
-                    if (res.ok) return res;
-                } catch (_) {}
-            }
-            throw new Error('Semua jalur CORS gagal diakses');
-        }
-
-        let deferredPwaPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPwaPrompt = e;
-            const installBtn = document.getElementById('btn-install-pwa');
-            if (installBtn) installBtn.classList.remove('hidden');
-        });
-
-        async function triggerInstallPwa() {
-            if (!deferredPwaPrompt) {
-                showSnackbar('Gunakan menu browser ➔ Tambahkan ke Layar Utama');
+        async function handleInstallRepoFromUrl() {
+            const customName = document.getElementById('input-repo-name').value.trim();
+            let rawInput = document.getElementById('input-repo-url').value.trim();
+            if (!rawInput) {
+                showSnackbar('Masukkan shortcode atau URL repo.json terlebih dahulu');
                 return;
             }
-            deferredPwaPrompt.prompt();
-            await deferredPwaPrompt.userChoice;
-            deferredPwaPrompt = null;
-            document.getElementById('btn-install-pwa')?.classList.add('hidden');
-        }
 
-        function initPwaSupport() {
+            if (rawInput.startsWith('cloudstreamrepo://')) {
+                rawInput = rawInput.replace('cloudstreamrepo://', 'https://');
+            }
+
+            let url = rawInput;
+            let resolvedName = customName;
+            let isNsfwRepo = false;
+            const scKey = rawInput.toLowerCase();
+            if (SHORTCODE_MAP[scKey]) {
+                url = SHORTCODE_MAP[scKey].url;
+                isNsfwRepo = Boolean(SHORTCODE_MAP[scKey].isNsfw);
+                if (!resolvedName) resolvedName = SHORTCODE_MAP[scKey].name;
+            }
+
+            if (isNsfwRepo && !isNsfwAllowed()) {
+                showSnackbar('Aktifkan izin Konten 18+ (NSFW) di Pengaturan untuk memasang repo ini');
+                return;
+            }
+
+            closeAddRepoDialog();
+            showSnackbar('Mengunduh manifest & daftar plugin...');
+
+            let repoName = resolvedName || 'Custom Repository';
+            let plugins = [];
+
             try {
-                // 1. Daftarkan Web App Manifest dinamis
-                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0d0d0d"/><path d="M48.5 27.5C47 19.5 40 13.5 31.5 13.5c-6.7 0-12.5 3.8-15.4 9.3C9.1 23.6 3.5 29.5 3.5 36.8 3.5 44.6 9.8 51 17.6 51h30.2c6.4 0 11.7-5.2 11.7-11.7 0-6.1-4.8-11.1-11-11.8z" fill="#ef4444"/></svg>`;
-                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-                const manifest = {
-                    name: 'CloudStream',
-                    short_name: 'CloudStream',
-                    start_url: location.href,
-                    display: 'standalone',
-                    background_color: '#000000',
-                    theme_color: '#000000',
-                    icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
-                };
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = URL.createObjectURL(manifestBlob);
-                document.head.appendChild(link);
+                const res = await fetchWithCorsFallback(url);
+                const data = await res.json();
+                if (data.name && !resolvedName) repoName = data.name;
 
-                // 2. Daftarkan Service Worker ringan untuk caching & mode standalone
-                if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                    const swCode = `
-                        self.addEventListener('install', e => self.skipWaiting());
-                        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-                        self.addEventListener('fetch', e => {
-                            if (e.request.method !== 'GET') return;
-                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-                        });
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-                }
-            } catch (_) {}
-        }
-
-        // ==================== INISIALISASI ====================
-        (function bootCloudStream() {
-            initPwaSupport();
-            applyTheme(state.theme, false);
-            state.repos.forEach(r => generateCatalogForPlugins(r.plugins));
-            renderHomeScreen();
-            updateSettingsSummary();
-        })();
-    </script>
-</body>
-</html>
+                if (Array.isArray(data.pluginLists) && data.pluginLists.length > 0) {
+                    try {
+                        const plRes = await fetchWithCorsFallback(data.pluginLists[0]);
+                        const plData = await plRes.json();
+                        if (Array.isArray(plData)) {
+               
