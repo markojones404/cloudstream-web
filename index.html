@@ -8,6 +8,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>CloudStream</title>
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = { darkMode: 'class' };
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1100,22 +1104,43 @@
         ];
 
         // ==================== STATE APLIKASI ====================
+        const safeStorage = {
+            get(key, fallback) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch (_) {
+                    return fallback;
+                }
+            },
+            set(key, val) {
+                try {
+                    localStorage.setItem(key, val);
+                } catch (_) {}
+            },
+            clear() {
+                try {
+                    localStorage.clear();
+                } catch (_) {}
+            }
+        };
+
         let state = {
-            theme: localStorage.getItem('cs3_theme') || 'amoled-emerald',
-            activeProvider: localStorage.getItem('cs3_provider') || 'Sarangfilm',
+            theme: safeStorage.get('cs3_theme', 'amoled-emerald'),
+            activeProvider: safeStorage.get('cs3_provider', 'Sarangfilm'),
             homeTypeFilter: 'ALL',
             searchCat: 'ALL',
             libraryTab: 'watching',
-            nsfwMedia: JSON.parse(localStorage.getItem('cs3_nsfw_media') || 'false'),
-            nsfwExt: JSON.parse(localStorage.getItem('cs3_nsfw_ext') || 'false'),
-            preferredMedia: JSON.parse(localStorage.getItem('cs3_pref_media') || '["Movie","Series","Anime","KDrama"]'),
-            pinnedPlugins: JSON.parse(localStorage.getItem('cs3_pinned_plugins') || '["Sarangfilm"]'),
-            disabledPlugins: JSON.parse(localStorage.getItem('cs3_disabled_plugins') || '[]'),
-            connectedTrackers: JSON.parse(localStorage.getItem('cs3_trackers') || '[]'),
-            repos: JSON.parse(localStorage.getItem('cs3_repos')) || INITIAL_REPOS,
-            bookmarks: JSON.parse(localStorage.getItem('cs3_bookmarks')) || ['m-1', 'm-2'],
-            history: JSON.parse(localStorage.getItem('cs3_history')) || ['m-1'],
-            downloads: JSON.parse(localStorage.getItem('cs3_downloads')) || []
+            nsfwMedia: JSON.parse(safeStorage.get('cs3_nsfw_media', 'false')),
+            nsfwExt: JSON.parse(safeStorage.get('cs3_nsfw_ext', 'false')),
+            preferredMedia: JSON.parse(safeStorage.get('cs3_pref_media', '["Movie","Series","Anime","KDrama"]')),
+            pinnedPlugins: JSON.parse(safeStorage.get('cs3_pinned_plugins', '["Sarangfilm"]')),
+            disabledPlugins: JSON.parse(safeStorage.get('cs3_disabled_plugins', '[]')),
+            connectedTrackers: JSON.parse(safeStorage.get('cs3_trackers', '[]')),
+            repos: JSON.parse(safeStorage.get('cs3_repos', 'null')) || INITIAL_REPOS,
+            bookmarks: JSON.parse(safeStorage.get('cs3_bookmarks', 'null')) || ['m-1', 'm-2'],
+            history: JSON.parse(safeStorage.get('cs3_history', 'null')) || ['m-1'],
+            downloads: JSON.parse(safeStorage.get('cs3_downloads', 'null')) || []
         };
 
         let currentHeroId = 'm-1';
@@ -1131,18 +1156,18 @@
         let subDelaySeconds = 0;
 
         function saveAppState() {
-            localStorage.setItem('cs3_theme', state.theme);
-            localStorage.setItem('cs3_provider', state.activeProvider);
-            localStorage.setItem('cs3_nsfw_media', JSON.stringify(state.nsfwMedia));
-            localStorage.setItem('cs3_nsfw_ext', JSON.stringify(state.nsfwExt));
-            localStorage.setItem('cs3_pref_media', JSON.stringify(state.preferredMedia));
-            localStorage.setItem('cs3_pinned_plugins', JSON.stringify(state.pinnedPlugins));
-            localStorage.setItem('cs3_disabled_plugins', JSON.stringify(state.disabledPlugins));
-            localStorage.setItem('cs3_trackers', JSON.stringify(state.connectedTrackers));
-            localStorage.setItem('cs3_repos', JSON.stringify(state.repos));
-            localStorage.setItem('cs3_bookmarks', JSON.stringify(state.bookmarks));
-            localStorage.setItem('cs3_history', JSON.stringify(state.history));
-            localStorage.setItem('cs3_downloads', JSON.stringify(state.downloads));
+            safeStorage.set('cs3_theme', state.theme);
+            safeStorage.set('cs3_provider', state.activeProvider);
+            safeStorage.set('cs3_nsfw_media', JSON.stringify(state.nsfwMedia));
+            safeStorage.set('cs3_nsfw_ext', JSON.stringify(state.nsfwExt));
+            safeStorage.set('cs3_pref_media', JSON.stringify(state.preferredMedia));
+            safeStorage.set('cs3_pinned_plugins', JSON.stringify(state.pinnedPlugins));
+            safeStorage.set('cs3_disabled_plugins', JSON.stringify(state.disabledPlugins));
+            safeStorage.set('cs3_trackers', JSON.stringify(state.connectedTrackers));
+            safeStorage.set('cs3_repos', JSON.stringify(state.repos));
+            safeStorage.set('cs3_bookmarks', JSON.stringify(state.bookmarks));
+            safeStorage.set('cs3_history', JSON.stringify(state.history));
+            safeStorage.set('cs3_downloads', JSON.stringify(state.downloads));
         }
 
         function showSnackbar(msg) {
@@ -1659,18 +1684,3 @@
 
             closeAddRepoDialog();
             showSnackbar('Mengunduh manifest & daftar plugin...');
-
-            let repoName = resolvedName || 'Custom Repository';
-            let plugins = [];
-
-            try {
-                const res = await fetchWithCorsFallback(url);
-                const data = await res.json();
-                if (data.name && !resolvedName) repoName = data.name;
-
-                if (Array.isArray(data.pluginLists) && data.pluginLists.length > 0) {
-                    try {
-                        const plRes = await fetchWithCorsFallback(data.pluginLists[0]);
-                        const plData = await plRes.json();
-                        if (Array.isArray(plData)) {
-               
